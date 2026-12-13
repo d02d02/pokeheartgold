@@ -65,6 +65,7 @@
 #include "unk_02056D7C.h"
 #include "unk_020648EC.h"
 #include "vram_transfer_manager.h"
+#include "drayano.h"
 
 enum FieldMapInitState {
     FIELD_MAP_INIT_STATE_RESET = 0,

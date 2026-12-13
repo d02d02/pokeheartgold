@@ -22,6 +22,7 @@
 #include "text.h"
 #include "unk_02005D10.h"
 #include "yes_no_prompt.h"
+#include "drayano.h"
 
 FS_EXTERN_OVERLAY(ds_protect);
 

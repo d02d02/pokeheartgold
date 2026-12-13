@@ -10,6 +10,7 @@
 #include "save_local_field_data.h"
 #include "unk_02092BB8.h"
 #include "unk_02092BE8.h"
+#include "drayano.h"
 
 FS_EXTERN_OVERLAY(ds_protect);
 

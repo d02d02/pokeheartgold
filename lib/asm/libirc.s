@@ -398,7 +398,7 @@ _020DE124:
 _020DE164:
 	ldrh r0, [r2]
 	tst r0, #0x80
-	bne _020DE164
+	nop ; Drayano: no SPI busy wait (was bne _020DE164)
 	ldr r1, _020DE23C ; =0x0000A042
 	ldr r0, _020DE240 ; =_021E408C
 	strh r1, [r2]
