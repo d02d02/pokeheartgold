@@ -1,3 +1,4 @@
+#include "speedup.h"
 #include "poke_overlay.h"
 #define _IN_SCRCMD_C
 
@@ -2583,6 +2584,7 @@ BOOL ScrCmd_WildBattle(ScriptContext *ctx) {
     u16 species = ScriptGetVar(ctx);
     u16 level = ScriptGetVar(ctx);
     u8 shiny = ScriptReadByte(ctx);
+    SpeedUp_LockEvent();
     SetupAndStartWildBattle(ctx->taskman, species, level, winFlag, TRUE, shiny);
     return TRUE;
 }
@@ -2591,6 +2593,7 @@ BOOL ScrCmd_686(ScriptContext *ctx) {
     u32 *winFlag = FieldSysGetAttrAddr(ctx->fieldSystem, SCRIPTENV_BATTLE_WIN_FLAG);
     u16 species = ScriptGetVar(ctx);
     u16 level = ScriptGetVar(ctx);
+    SpeedUp_LockEvent();
     SetupAndStartFatefulWildBattle(ctx->taskman, species, level, winFlag, TRUE);
     return TRUE;
 }

@@ -1,3 +1,4 @@
+#include "speedup.h"
 #include "encounter.h"
 
 #include "global.h"
@@ -719,6 +720,8 @@ void SetupAndStartTrainerBattle(TaskManager *taskManager, u32 opponentTrainer1, 
     setup->trainerId[BATTLER_ENEMY] = opponentTrainer1;
     setup->trainerId[BATTLER_ENEMY2] = opponentTrainer2;
     setup->trainerId[BATTLER_PLAYER2] = followerTrainerNum;
+    SpeedUp_LockIfKeyTrainer(opponentTrainer1);
+    SpeedUp_LockIfKeyTrainer(opponentTrainer2);
 
     EnemyTrainerSet_Init(setup, fieldSystem->saveData, heapID);
 

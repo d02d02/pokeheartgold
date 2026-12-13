@@ -1,3 +1,4 @@
+#include "speedup.h"
 #include "start_menu.h"
 #define _IN_FIELDMAP_C
 
@@ -106,6 +107,7 @@ BOOL Task_RunScripts(TaskManager *taskman) {
     case 0:
         env->scriptContexts[0] = CreateScriptContext(fieldSystem, env->activeScriptNumber);
         env->activeScriptContextCount = 1;
+        SpeedUp_ScriptBegin();
         env->msgfmt = MessageFormat_New_Custom(8, 64, HEAP_ID_FIELD2);
         env->stringBuffer0 = String_New(1024, HEAP_ID_FIELD2);
         env->stringBuffer1 = String_New(1024, HEAP_ID_FIELD2);
@@ -132,6 +134,7 @@ BOOL Task_RunScripts(TaskManager *taskman) {
             String_Delete(env->stringBuffer1);
             env->check = 0;
             Heap_Free(env);
+            SpeedUp_ScriptEnd();
             if (callback != NULL) {
                 (*callback)(fieldSystem);
                 return FALSE;
