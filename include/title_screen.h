@@ -41,6 +41,7 @@ typedef struct TitleScreenAnimData {
     u16 startInstructionFlashTimer;
     u8 filler_17E[0x2];
     Window window;
+    Window modWindow;
     VecFx32 cameraTarget;
     VecFx32 cameraPos;
     u32 enableStartInstructionFlash;

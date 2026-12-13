@@ -1,5 +1,7 @@
 #include "title_screen.h"
 
+#include "constants/charcode.h"
+
 #include "global.h"
 
 #include "constants/sndseq.h"
@@ -485,6 +487,23 @@ static void TitleScreen_ReleaseBgs(TitleScreenOverlayData *data) {
 }
 
 static const WindowTemplate sTouchToStartWindow = { GF_BG_LYR_MAIN_3, 0, 18, 32, 2, 2, 0x001 };
+static const WindowTemplate sModLabelWindow = { GF_BG_LYR_MAIN_3, 0, 21, 32, 2, 2, 0x041 };
+
+static void TitleScreen_AddAscii(String *str, const char *s) {
+    for (; *s; s++) {
+        if (*s >= 'A' && *s <= 'Z') {
+            String_AddChar(str, CHAR_A + (*s - 'A'));
+        } else if (*s >= 'a' && *s <= 'z') {
+            String_AddChar(str, CHAR_a + (*s - 'a'));
+        } else if (*s >= '0' && *s <= '9') {
+            String_AddChar(str, CHAR_0 + (*s - '0'));
+        } else if (*s == '.') {
+            String_AddChar(str, CHAR_PERIOD);
+        } else {
+            String_AddChar(str, CHAR_SPACE);
+        }
+    }
+}
 
 static BOOL TitleScreenAnim_InitObjectsAndCamera(TitleScreenAnimData *animData, BgConfig *bgConfig, enum HeapID heapID) {
     TitleScreenAnim_SetCameraInitialPos(animData);
@@ -645,6 +664,15 @@ static void TitleScreenAnim_Load2dBgGfx(BgConfig *bgConfig, enum HeapID heapID, 
     String_Delete(string);
     DestroyMsgData(msgData);
 
+    // ROM hack label under "touch to start"
+    String *modStr = String_New(64, heapID);
+    TitleScreen_AddAscii(modStr, "Modded from StormSilver 1.0.5");
+    AddWindow(bgConfig, &animData->modWindow, &sModLabelWindow);
+    FillWindowPixelRect(&animData->modWindow, 0, 0, 0, 0x100, 0x10);
+    u32 modW = FontID_String_GetWidth(FONT_SYSTEM, modStr, 0);
+    AddTextPrinterParameterizedWithColorAndSpacing(&animData->modWindow, 0, modStr, (256 - modW) / 2, 0, TEXT_SPEED_INSTANT, MAKE_TEXT_COLOR(2, 2, 0), 1, 0, NULL);
+    String_Delete(modStr);
+
     u16 color1 = RGB(27, 8, 0);  // HeartGold
     u16 color2 = RGB(0, 28, 31); // SoulSilver
     BG_LoadPlttData(3, &color1, sizeof(u16), 0x42);
@@ -685,6 +713,7 @@ static void TitleScreenAnim_RunTopScreenGlow(TitleScreenAnimData *animData) {
 
 static void TitleScreen_RemoveTouchToStartWindow(BgConfig *bgConfig, enum HeapID heapID, TitleScreenAnimData *animData) {
     RemoveWindow(&animData->window);
+    RemoveWindow(&animData->modWindow);
 }
 
 static void TitleScreenAnim_SetCameraInitialPos(TitleScreenAnimData *animData) {
