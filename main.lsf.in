@@ -18,6 +18,8 @@ Static main
     Library libdwcppwlobby.a (.version)
     Object src/pm_version.c
     Object src/main.c
+    Object src/speedup_rules.c
+    Object src/speedup.c
     Object src/list_menu.c
     Object src/list_menu_2d.c
     Object src/string_util.c
