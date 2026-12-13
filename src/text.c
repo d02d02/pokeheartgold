@@ -1,4 +1,5 @@
 #include "text.h"
+#include "speedup.h"
 
 #include "global.h"
 
@@ -204,17 +205,23 @@ static void RunTextPrinter(SysTask *task, TextPrinter *printer) {
     }
 
     if (printer->unk2D == 0) {
+        RenderResult result;
+    again:
         printer->unk2E = 0;
 
         GenerateFontHalfRowLookupTable(printer->template.fgColor, printer->template.bgColor, printer->template.shadowColor);
 
-        switch (RenderFont(printer)) {
+        switch (result = RenderFont(printer)) {
         case RENDER_PRINT:
             CopyWindowToVram(printer->template.window);
             // fallthrough
         case RENDER_UPDATE:
             if (printer->callback != NULL) {
                 printer->unk2D = printer->callback(&printer->template, printer->unk2E);
+            }
+            // speed-up: keep printing glyphs this frame until the box waits or finishes
+            if (result == RENDER_PRINT && printer->unk2D == 0 && SpeedUp_IsOn(SPEEDUP_TEXT)) {
+                goto again;
             }
             return;
         case RENDER_FINISH:

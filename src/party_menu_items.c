@@ -1,4 +1,5 @@
 #include "party_menu_items.h"
+#include "speedup.h"
 
 #include "global.h"
 
@@ -473,7 +474,11 @@ static int PartyMenu_ItemUseFunc_HPRestoreAnimLoop(PartyMenu *partyMenu) {
     // Hook: Speed up HP restore here
     // This currently animates 1 HP per frame
     if (hp != partyMenu->monsDrawState[partyMenu->partyMonIndex].hp) {
-        ++partyMenu->monsDrawState[partyMenu->partyMonIndex].hp;
+        if (SpeedUp_IsOn(SPEEDUP_GAUGE)) {
+            partyMenu->monsDrawState[partyMenu->partyMonIndex].hp = hp;
+        } else {
+            ++partyMenu->monsDrawState[partyMenu->partyMonIndex].hp;
+        }
     }
     PartyMenu_ClearMonHpTextWindow(partyMenu, partyMenu->partyMonIndex);
     FillWindowPixelBuffer(&partyMenu->windows[PARTY_MENU_WINDOW_ID_MON1_HPBAR + partyMenu->partyMonIndex * 5], 0);

@@ -20,6 +20,10 @@
 #include "unk_02035900.h"
 #include "unk_02037C94.h"
 #include "wfc_user_info_warning.h"
+#include "speedup.h"
+#include "unk_02005D10.h"
+#include "constants/maps.h"
+#include "constants/sndseq.h"
 
 FS_EXTERN_OVERLAY(intro_title);
 FS_EXTERN_OVERLAY(OVY_36);
@@ -96,6 +100,7 @@ void NitroMain(void) {
         sub_02000F60();
         HandleDSLidAction();
         ReadKeypadAndTouchpad();
+        SpeedUp_OnFrame();
         if ((gSystem.heldKeysRaw & (PAD_BUTTON_START | PAD_BUTTON_SELECT | PAD_BUTTON_L | PAD_BUTTON_R)) == (PAD_BUTTON_START | PAD_BUTTON_SELECT | PAD_BUTTON_L | PAD_BUTTON_R)) {
             if (!gSystem.softResetDisabled) {
                 DoSoftReset(0); // no return
@@ -119,7 +124,9 @@ void NitroMain(void) {
         SysTaskQueue_RunTasks(gSystem.printTaskQueue);
         OS_WaitIrq(TRUE, OS_IE_V_BLANK);
         gSystem.vblankCounter++;
-        gSystem.frameCounter = 0;
+        if (!SpeedUp_IsOn(SPEEDUP_FPS)) {
+            gSystem.frameCounter = 0;
+        }
         DoAllScreenBrightnessTransitionStep();
         HandleFadeUpdateFrame();
         if (gSystem.vBlankIntr != NULL) {
@@ -321,5 +328,56 @@ void HandleDSLidAction(void) {
         if (top == PM_BACKLIGHT_OFF) {
             PM_SetBackLight(PM_LCD_ALL, gBacklightTop);
         }
+    }
+}
+
+// ---- speed-up control ----
+#define SPEEDUP_DEFAULT_FLAGS (SPEEDUP_FPS | SPEEDUP_TEXT | SPEEDUP_GAUGE)
+
+static u8 sSpeedUpEnabled = TRUE;
+
+// Maps that always run at normal speed (events that deserve their time). End with 0xFFFF.
+// Default: legendary / story-climax rooms. Edit freely (constants in include/constants/maps.h).
+static const u16 sSpeedUpNormalMaps[] = {
+    MAP_BELL_TOWER_ROOF,                 // Ho-Oh
+    MAP_WHIRL_ISLANDS_B3F_LUGIA_CAVE,    // Lugia
+    MAP_BURNED_TOWER_B1F,                // legendary beasts
+    MAP_EMBEDDED_TOWER_GROUDON_ROOM,
+    MAP_EMBEDDED_TOWER_KYOGRE_ROOM,
+    MAP_EMBEDDED_TOWER_RAYQUAZA_ROOM,
+    MAP_SINJOH_RUINS_MYSTRI_STAGE,       // Arceus event
+    MAP_RUINS_OF_ALPH_UNDERGROUND_HALL_SINJOH_EVENT,
+    MAP_RUINS_OF_ALPH_HALL_ENTRANCE_SINJOH_EVENT,
+    MAP_RUINS_OF_ALPH_UNDERGROUND_HALL_SINJOH_EVENT_2,
+    MAP_CERULEAN_CAVE_B1F,               // Mewtwo
+    MAP_SEAFOAM_ISLANDS_B4F,             // Articuno
+    MAP_MOUNT_SILVER_CAVE_MOLTRES_CHAMBER,
+    MAP_MOUNT_SILVER_CAVE_SUMMIT,        // Red
+    MAP_LAKE_OF_RAGE,                    // red Gyarados
+    MAP_DRAGONS_DEN_SHRINE,
+    MAP_POKEMON_LEAGUE_LANCE_ROOM,       // Champion
+    MAP_POKEMON_LEAGUE_HALL_OF_FAME,
+    0xFFFF,
+};
+
+BOOL SpeedUp_IsOn(u32 flag) {
+    int i;
+    u32 mapId;
+    if (!sSpeedUpEnabled || !(SPEEDUP_DEFAULT_FLAGS & flag)) {
+        return FALSE;
+    }
+    mapId = FieldSystem_GetCurrentMapIdOrNone();
+    for (i = 0; sSpeedUpNormalMaps[i] != 0xFFFF; i++) {
+        if (sSpeedUpNormalMaps[i] == mapId) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+void SpeedUp_OnFrame(void) {
+    if ((gSystem.heldKeys & PAD_BUTTON_R) && (gSystem.newKeys & PAD_BUTTON_SELECT)) {
+        sSpeedUpEnabled ^= 1;
+        PlaySE(SEQ_SE_DP_SELECT);
     }
 }

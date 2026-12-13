@@ -1,4 +1,5 @@
 #include "field_system.h"
+#include "speedup.h"
 
 #include "constants/field/map_load.h"
 #include "constants/maps.h"
@@ -322,4 +323,11 @@ void Task_AntipiracyRandom(SysTask *task, void *data) {
 
 void Field_SetEnvironmentSoundState_None_Unk2(void) {
     sFieldSysPtr->environmentSoundState = ENVIRONMENT_SOUND_NONE_UNK2;
+}
+
+u32 FieldSystem_GetCurrentMapIdOrNone(void) {
+    if (sFieldSysPtr == NULL || sFieldSysPtr->location == NULL) {
+        return 0xFFFFFFFF;
+    }
+    return sFieldSysPtr->location->mapId;
 }

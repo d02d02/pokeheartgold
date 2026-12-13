@@ -1,4 +1,5 @@
 #include "render_text.h"
+#include "speedup.h"
 
 #include "global.h"
 
@@ -104,7 +105,7 @@ RenderResult RenderText(TextPrinter *printer) {
             return RENDER_UPDATE;
         }
 
-        printer->delayCounter = printer->textSpeedBottom;
+        printer->delayCounter = SpeedUp_IsOn(SPEEDUP_TEXT) ? 0 : printer->textSpeedBottom;
         currentChar = *printer->template.currentChar.raw;
         printer->template.currentChar.raw++;
 

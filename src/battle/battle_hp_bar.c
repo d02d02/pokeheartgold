@@ -1,4 +1,5 @@
 #include "battle/battle_hp_bar.h"
+#include "speedup.h"
 
 #include "global.h"
 
@@ -1236,6 +1237,9 @@ static int BattleHpBar_CalculatePixelsChangeFrame(s32 maxHp, s32 curHp, s32 delt
                 ret = nowHp;
             }
         }
+    } else if (SpeedUp_IsOn(SPEEDUP_GAUGE)) {
+        *pHpCalc = nowHp;
+        ret = *pHpCalc;
     } else {
         if (deltaHp < 0) {
             *pHpCalc += hpChange;
